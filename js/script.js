@@ -59,6 +59,11 @@
       return texto.split('-').reverse().join('/');
     },
 
+    /** Iniciales de las dos primeras palabras del nombre. */
+    iniciales(nombre) {
+      return nombre.split(' ').slice(0, 2).map((palabra) => [...palabra][0] ?? '').join('').toUpperCase();
+    },
+
     porcentaje(parte, total) {
       return total === 0 ? '—' : `${Math.round((parte / total) * 100)}%`;
     },
@@ -342,10 +347,21 @@
       const filas = registros.map((registro) => {
         const fila = document.createElement('tr');
 
-        const participante = this.crear('td', registro.nombre);
-        participante.append(this.crear('span', registro.email, 'correo'));
+        // El avatar es decorativo: el nombre completo ya aparece a su lado.
+        const avatar = this.crear('span', Utilidades.iniciales(registro.nombre), 'avatar');
+        avatar.setAttribute('aria-hidden', 'true');
+        const datosParticipante = document.createElement('div');
+        datosParticipante.append(
+          this.crear('span', registro.nombre, 'nombre'),
+          this.crear('span', registro.email, 'correo'),
+        );
+        const contenido = this.crear('div', '', 'participante');
+        contenido.append(avatar, datosParticipante);
+        const participante = this.crear('td', '', 'celda-participante');
+        participante.append(contenido);
 
         const asistencia = document.createElement('td');
+        asistencia.dataset.etiqueta = 'Asistencia';
         asistencia.append(this.crear('span', registro.estado, `etiqueta etiqueta-${registro.estado.toLowerCase()}`));
 
         const acciones = document.createElement('div');
@@ -361,14 +377,21 @@
           boton.setAttribute('aria-label', `${texto} a ${registro.nombre}`);
           acciones.append(boton);
         });
-        const celdaAcciones = document.createElement('td');
+        const celdaAcciones = this.crear('td', '', 'celda-acciones');
         celdaAcciones.append(acciones);
 
+        // data-etiqueta da el rótulo de cada dato cuando la tabla se muestra como tarjetas.
+        const celda = (etiqueta, texto) => {
+          const elemento = this.crear('td', texto);
+          elemento.dataset.etiqueta = etiqueta;
+          return elemento;
+        };
+
         fila.append(
-          this.crear('td', registro.documento),
           participante,
-          this.crear('td', registro.taller),
-          this.crear('td', Utilidades.formatearFecha(registro.fecha)),
+          celda('Documento', registro.documento),
+          celda('Taller', registro.taller),
+          celda('Fecha', Utilidades.formatearFecha(registro.fecha)),
           asistencia,
           celdaAcciones,
         );
@@ -401,14 +424,34 @@
 
       const filas = porTaller.map((item) => {
         const fila = document.createElement('tr');
-        fila.append(
-          this.crear('td', item.taller),
-          ...[item.total, item.presentes, item.ausentes, item.porcentaje]
-            .map((valor) => this.crear('td', String(valor), 'numero')),
-        );
+        const cifras = [
+          ['Registros', item.total],
+          ['Presentes', item.presentes],
+          ['Ausentes', item.ausentes],
+        ].map(([etiqueta, valor]) => {
+          const celda = this.crear('td', String(valor), 'numero');
+          celda.dataset.etiqueta = etiqueta;
+          return celda;
+        });
+        fila.append(this.crear('td', item.taller), ...cifras, this.crearMedidor(item));
         return fila;
       });
       this.elementos['cuerpo-reporte'].replaceChildren(...filas);
+    },
+
+    /** Celda con barra y porcentaje. La barra es decorativa: el valor va en texto. */
+    crearMedidor({ presentes, total, porcentaje }) {
+      const relleno = this.crear('span', '', 'medidor-relleno');
+      relleno.style.width = total === 0 ? '0' : `${(presentes / total) * 100}%`;
+      const barra = this.crear('span', '', 'medidor');
+      barra.setAttribute('aria-hidden', 'true');
+      barra.append(relleno);
+
+      const contenido = this.crear('div', '', 'medidor-celda');
+      contenido.append(barra, this.crear('span', porcentaje, 'medidor-valor'));
+      const celda = document.createElement('td');
+      celda.append(contenido);
+      return celda;
     },
 
     /** Muestra el diálogo y resuelve true solo si se confirma (Esc equivale a cancelar). */

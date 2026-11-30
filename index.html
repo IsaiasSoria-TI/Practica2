@@ -3,19 +3,77 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>Registro de Asistencia</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/script.js" defer></script>
 </head>
 <body>
   <header class="cabecera">
-    <h1>Registro de Asistencia</h1>
-    <p>Gestión de participantes por taller y fecha</p>
+    <div class="cabecera-contenido">
+      <svg class="marca" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <rect x="4" y="4" width="16" height="17" rx="2"/>
+        <path d="M9 4V3h6v1M8.5 13l2.5 2.5 4.5-5"/>
+      </svg>
+      <div>
+        <h1>Registro de Asistencia</h1>
+        <p>Gestión de participantes por taller y fecha</p>
+      </div>
+    </div>
   </header>
 
   <main class="contenedor">
     <noscript><p class="aviso">Esta aplicación necesita JavaScript para funcionar.</p></noscript>
     <p id="aviso-almacenamiento" class="aviso" role="alert" hidden></p>
+
+    <!-- Filtros: afectan al resumen, al listado y al reporte -->
+    <section class="panel panel-filtros" aria-labelledby="titulo-filtros">
+      <h2 id="titulo-filtros">Filtros</h2>
+      <div class="filtros">
+        <div class="campo">
+          <label for="filtro-taller">Taller</label>
+          <select id="filtro-taller">
+            <option value="">Todos los talleres</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="filtro-fecha">Fecha</label>
+          <input type="date" id="filtro-fecha">
+        </div>
+        <button type="button" id="boton-limpiar" class="boton">Limpiar filtros</button>
+      </div>
+    </section>
+
+    <!-- Indicadores del reporte -->
+    <section class="resumen" aria-labelledby="titulo-resumen">
+      <div class="resumen-encabezado">
+        <h2 id="titulo-resumen">Resumen de asistencia</h2>
+        <p id="alcance-reporte" class="nota"></p>
+      </div>
+
+      <dl class="indicadores">
+        <div class="indicador indicador-principal">
+          <dt>% de asistencia</dt>
+          <dd id="total-porcentaje">—</dd>
+        </div>
+        <div class="indicador">
+          <dt>Total de registros</dt>
+          <dd id="total-registros">0</dd>
+        </div>
+        <div class="indicador indicador-presente">
+          <dt>Presentes</dt>
+          <dd id="total-presentes">0</dd>
+        </div>
+        <div class="indicador indicador-ausente">
+          <dt>Ausentes</dt>
+          <dd id="total-ausentes">0</dd>
+        </div>
+        <div class="indicador">
+          <dt>Participantes únicos</dt>
+          <dd id="total-unicos">0</dd>
+        </div>
+      </dl>
+    </section>
 
     <!-- Formulario de alta y edición -->
     <section class="panel panel-formulario" aria-labelledby="titulo-formulario">
@@ -51,16 +109,18 @@
           <small class="error" id="error-taller"></small>
         </div>
 
-        <div class="campo">
-          <label for="fecha">Fecha</label>
-          <input type="date" id="fecha" name="fecha" aria-describedby="error-fecha" required>
-          <small class="error" id="error-fecha"></small>
-        </div>
+        <div class="fila-campos">
+          <div class="campo">
+            <label for="fecha">Fecha</label>
+            <input type="date" id="fecha" name="fecha" aria-describedby="error-fecha" required>
+            <small class="error" id="error-fecha"></small>
+          </div>
 
-        <div class="campo">
-          <label for="estado">Asistencia</label>
-          <select id="estado" name="estado" aria-describedby="error-estado" required></select>
-          <small class="error" id="error-estado"></small>
+          <div class="campo">
+            <label for="estado">Asistencia</label>
+            <select id="estado" name="estado" aria-describedby="error-estado" required></select>
+            <small class="error" id="error-estado"></small>
+          </div>
         </div>
 
         <div class="acciones-formulario">
@@ -71,80 +131,19 @@
     </section>
 
     <div class="columna">
-      <!-- Filtros -->
-      <section class="panel" aria-labelledby="titulo-filtros">
-        <h2 id="titulo-filtros">Filtros</h2>
-        <div class="filtros">
-          <div class="campo">
-            <label for="filtro-taller">Taller</label>
-            <select id="filtro-taller">
-              <option value="">Todos los talleres</option>
-            </select>
-          </div>
-          <div class="campo">
-            <label for="filtro-fecha">Fecha</label>
-            <input type="date" id="filtro-fecha">
-          </div>
-          <button type="button" id="boton-limpiar" class="boton">Limpiar filtros</button>
-        </div>
-      </section>
-
-      <!-- Reporte -->
-      <section class="panel" aria-labelledby="titulo-reporte">
-        <h2 id="titulo-reporte">Reporte de asistencia</h2>
-        <p id="alcance-reporte" class="nota"></p>
-
-        <dl class="indicadores">
-          <div class="indicador">
-            <dt>Total de registros</dt>
-            <dd id="total-registros">0</dd>
-          </div>
-          <div class="indicador indicador-presente">
-            <dt>Presentes</dt>
-            <dd id="total-presentes">0</dd>
-          </div>
-          <div class="indicador indicador-ausente">
-            <dt>Ausentes</dt>
-            <dd id="total-ausentes">0</dd>
-          </div>
-          <div class="indicador">
-            <dt>% de asistencia</dt>
-            <dd id="total-porcentaje">—</dd>
-          </div>
-          <div class="indicador">
-            <dt>Participantes únicos</dt>
-            <dd id="total-unicos">0</dd>
-          </div>
-        </dl>
-
-        <div class="tabla-contenedor">
-          <table>
-            <caption>Asistencia por taller</caption>
-            <thead>
-              <tr>
-                <th scope="col">Taller</th>
-                <th scope="col" class="numero">Registros</th>
-                <th scope="col" class="numero">Presentes</th>
-                <th scope="col" class="numero">Ausentes</th>
-                <th scope="col" class="numero">% asistencia</th>
-              </tr>
-            </thead>
-            <tbody id="cuerpo-reporte"></tbody>
-          </table>
-        </div>
-      </section>
-
       <!-- Listado -->
-      <section class="panel" aria-labelledby="titulo-listado">
-        <h2 id="titulo-listado">Participantes registrados</h2>
-        <p id="contador-listado" class="nota" aria-live="polite"></p>
+      <section class="panel panel-listado" aria-labelledby="titulo-listado">
+        <div class="panel-encabezado">
+          <h2 id="titulo-listado">Participantes registrados</h2>
+          <p id="contador-listado" class="nota" aria-live="polite"></p>
+        </div>
 
         <div class="tabla-contenedor" id="contenedor-listado">
-          <table>
+          <table class="tabla-listado">
             <thead>
               <tr>
-                <th scope="col">Documento</th>
                 <th scope="col">Participante</th>
+                <th scope="col">Documento</th>
                 <th scope="col">Taller</th>
                 <th scope="col">Fecha</th>
                 <th scope="col">Asistencia</th>
@@ -155,6 +154,25 @@
           </table>
         </div>
         <p id="listado-vacio" class="vacio" hidden></p>
+      </section>
+
+      <!-- Reporte por taller -->
+      <section class="panel panel-reporte" aria-labelledby="titulo-reporte">
+        <h2 id="titulo-reporte">Asistencia por taller</h2>
+        <div class="tabla-contenedor">
+          <table class="tabla-reporte" aria-labelledby="titulo-reporte">
+            <thead>
+              <tr>
+                <th scope="col">Taller</th>
+                <th scope="col" class="numero">Registros</th>
+                <th scope="col" class="numero">Presentes</th>
+                <th scope="col" class="numero">Ausentes</th>
+                <th scope="col">% asistencia</th>
+              </tr>
+            </thead>
+            <tbody id="cuerpo-reporte"></tbody>
+          </table>
+        </div>
       </section>
     </div>
   </main>
