@@ -1,0 +1,362 @@
+/* ===== Variables y base ===== */
+:root {
+  --color-fondo: #f3f5f9;
+  --color-panel: #ffffff;
+  --color-texto: #1f2937;
+  --color-suave: #5b6472;
+  --color-borde: #d5dae3;
+  --color-primario: #1d4ed8;
+  --color-primario-oscuro: #1e3a8a;
+  --color-exito: #166534;
+  --color-exito-fondo: #dcfce7;
+  --color-peligro: #b91c1c;
+  --color-peligro-fondo: #fee2e2;
+  --radio: 8px;
+  --sombra: 0 1px 4px rgba(15, 23, 42, 0.1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Garantiza que el atributo hidden prevalezca sobre cualquier display */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+  background: var(--color-fondo);
+  color: var(--color-texto);
+}
+
+h1,
+h2 {
+  margin: 0;
+  line-height: 1.25;
+}
+
+h2 {
+  font-size: 1.15rem;
+  margin-bottom: 0.75rem;
+}
+
+/* ===== Estructura ===== */
+.cabecera {
+  background: var(--color-primario-oscuro);
+  color: #fff;
+  text-align: center;
+  padding: 1.25rem 1rem;
+}
+
+.cabecera p {
+  margin: 0.25rem 0 0;
+  opacity: 0.85;
+}
+
+.contenedor {
+  display: grid;
+  grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 1.25rem;
+}
+
+.columna {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.panel {
+  background: var(--color-panel);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  padding: 1.25rem;
+}
+
+.aviso {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radio);
+  background: var(--color-peligro-fondo);
+  color: var(--color-peligro);
+}
+
+.nota {
+  margin: 0 0 0.75rem;
+  color: var(--color-suave);
+  font-size: 0.9rem;
+}
+
+/* ===== Formularios ===== */
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+#formulario .campo {
+  margin-bottom: 0.5rem;
+}
+
+label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+input,
+select {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+input:focus-visible,
+select:focus-visible,
+button:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 1px;
+}
+
+[aria-invalid="true"] {
+  border-color: var(--color-peligro);
+  background: #fff7f7;
+}
+
+.error {
+  min-height: 1.2em;
+  color: var(--color-peligro);
+  font-size: 0.8rem;
+}
+
+.acciones-formulario {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.panel-formulario.editando {
+  box-shadow: 0 0 0 2px var(--color-primario), var(--sombra);
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.filtros .campo {
+  flex: 1 1 180px;
+}
+
+/* ===== Botones ===== */
+.boton {
+  min-height: 2.5rem;
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  background: #fff;
+  color: var(--color-texto);
+  font: inherit;
+  cursor: pointer;
+}
+
+.boton:hover {
+  filter: brightness(0.95);
+}
+
+.boton-primario {
+  background: var(--color-primario);
+  border-color: var(--color-primario);
+  color: #fff;
+}
+
+.boton-peligro {
+  background: var(--color-peligro);
+  border-color: var(--color-peligro);
+  color: #fff;
+}
+
+.boton-pequeno {
+  min-height: 2rem;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.85rem;
+}
+
+/* ===== Reporte ===== */
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+}
+
+.indicador {
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  padding: 0.65rem 0.75rem;
+}
+
+.indicador dt {
+  color: var(--color-suave);
+  font-size: 0.8rem;
+}
+
+.indicador dd {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.indicador-presente dd {
+  color: var(--color-exito);
+}
+
+.indicador-ausente dd {
+  color: var(--color-peligro);
+}
+
+/* ===== Tablas ===== */
+.tabla-contenedor {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+caption {
+  text-align: left;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+th,
+td {
+  padding: 0.55rem 0.6rem;
+  text-align: left;
+  border-bottom: 1px solid var(--color-borde);
+  vertical-align: middle;
+}
+
+th {
+  background: #eef2f8;
+  white-space: nowrap;
+}
+
+.numero {
+  text-align: right;
+}
+
+.correo {
+  display: block;
+  color: var(--color-suave);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.etiqueta {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.etiqueta-presente {
+  background: var(--color-exito-fondo);
+  color: var(--color-exito);
+}
+
+.etiqueta-ausente {
+  background: var(--color-peligro-fondo);
+  color: var(--color-peligro);
+}
+
+.acciones-fila {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.vacio {
+  margin: 0;
+  padding: 1.5rem;
+  text-align: center;
+  color: var(--color-suave);
+  border: 1px dashed var(--color-borde);
+  border-radius: var(--radio);
+}
+
+/* ===== Diálogo y notificaciones ===== */
+dialog {
+  width: min(420px, 92vw);
+  padding: 1.25rem;
+  border: none;
+  border-radius: var(--radio);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.3);
+}
+
+dialog::backdrop {
+  background: rgba(15, 23, 42, 0.5);
+}
+
+.acciones-dialogo {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.notificacion {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  max-width: min(360px, calc(100vw - 2rem));
+  padding: 0.75rem 1rem;
+  border-radius: var(--radio);
+  background: var(--color-exito);
+  color: #fff;
+  box-shadow: var(--sombra);
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.notificacion.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.notificacion.error-notificacion {
+  background: var(--color-peligro);
+}
+
+/* ===== Adaptación a pantallas pequeñas ===== */
+@media (max-width: 860px) {
+  .contenedor {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notificacion {
+    transition: none;
+  }
+}

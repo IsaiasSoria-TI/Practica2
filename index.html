@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Registro de Asistencia</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="cabecera">
+    <h1>Registro de Asistencia</h1>
+    <p>Gestión de participantes por taller y fecha</p>
+  </header>
+
+  <main class="contenedor">
+    <noscript><p class="aviso">Esta aplicación necesita JavaScript para funcionar.</p></noscript>
+    <p id="aviso-almacenamiento" class="aviso" role="alert" hidden></p>
+
+    <!-- Formulario de alta y edición -->
+    <section class="panel panel-formulario" aria-labelledby="titulo-formulario">
+      <h2 id="titulo-formulario">Registrar participante</h2>
+
+      <form id="formulario" novalidate autocomplete="off">
+        <div class="campo">
+          <label for="documento">Documento de identidad</label>
+          <input type="text" id="documento" name="documento" inputmode="numeric" maxlength="12"
+                 placeholder="Ej.: 12345678" aria-describedby="error-documento" required>
+          <small class="error" id="error-documento"></small>
+        </div>
+
+        <div class="campo">
+          <label for="nombre">Nombre completo</label>
+          <input type="text" id="nombre" name="nombre" maxlength="60"
+                 placeholder="Ej.: María Pérez" aria-describedby="error-nombre" required>
+          <small class="error" id="error-nombre"></small>
+        </div>
+
+        <div class="campo">
+          <label for="email">Correo electrónico</label>
+          <input type="email" id="email" name="email" maxlength="80"
+                 placeholder="Ej.: maria@correo.com" aria-describedby="error-email" required>
+          <small class="error" id="error-email"></small>
+        </div>
+
+        <div class="campo">
+          <label for="taller">Taller</label>
+          <select id="taller" name="taller" aria-describedby="error-taller" required>
+            <option value="">Seleccione un taller</option>
+          </select>
+          <small class="error" id="error-taller"></small>
+        </div>
+
+        <div class="campo">
+          <label for="fecha">Fecha</label>
+          <input type="date" id="fecha" name="fecha" aria-describedby="error-fecha" required>
+          <small class="error" id="error-fecha"></small>
+        </div>
+
+        <div class="campo">
+          <label for="estado">Asistencia</label>
+          <select id="estado" name="estado" aria-describedby="error-estado" required></select>
+          <small class="error" id="error-estado"></small>
+        </div>
+
+        <div class="acciones-formulario">
+          <button type="submit" id="boton-guardar" class="boton boton-primario">Registrar</button>
+          <button type="button" id="boton-cancelar" class="boton" hidden>Cancelar edición</button>
+        </div>
+      </form>
+    </section>
+
+    <div class="columna">
+      <!-- Filtros -->
+      <section class="panel" aria-labelledby="titulo-filtros">
+        <h2 id="titulo-filtros">Filtros</h2>
+        <div class="filtros">
+          <div class="campo">
+            <label for="filtro-taller">Taller</label>
+            <select id="filtro-taller">
+              <option value="">Todos los talleres</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="filtro-fecha">Fecha</label>
+            <input type="date" id="filtro-fecha">
+          </div>
+          <button type="button" id="boton-limpiar" class="boton">Limpiar filtros</button>
+        </div>
+      </section>
+
+      <!-- Reporte -->
+      <section class="panel" aria-labelledby="titulo-reporte">
+        <h2 id="titulo-reporte">Reporte de asistencia</h2>
+        <p id="alcance-reporte" class="nota"></p>
+
+        <dl class="indicadores">
+          <div class="indicador">
+            <dt>Total de registros</dt>
+            <dd id="total-registros">0</dd>
+          </div>
+          <div class="indicador indicador-presente">
+            <dt>Presentes</dt>
+            <dd id="total-presentes">0</dd>
+          </div>
+          <div class="indicador indicador-ausente">
+            <dt>Ausentes</dt>
+            <dd id="total-ausentes">0</dd>
+          </div>
+          <div class="indicador">
+            <dt>% de asistencia</dt>
+            <dd id="total-porcentaje">—</dd>
+          </div>
+          <div class="indicador">
+            <dt>Participantes únicos</dt>
+            <dd id="total-unicos">0</dd>
+          </div>
+        </dl>
+
+        <div class="tabla-contenedor">
+          <table>
+            <caption>Asistencia por taller</caption>
+            <thead>
+              <tr>
+                <th scope="col">Taller</th>
+                <th scope="col" class="numero">Registros</th>
+                <th scope="col" class="numero">Presentes</th>
+                <th scope="col" class="numero">Ausentes</th>
+                <th scope="col" class="numero">% asistencia</th>
+              </tr>
+            </thead>
+            <tbody id="cuerpo-reporte"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Listado -->
+      <section class="panel" aria-labelledby="titulo-listado">
+        <h2 id="titulo-listado">Participantes registrados</h2>
+        <p id="contador-listado" class="nota" aria-live="polite"></p>
+
+        <div class="tabla-contenedor" id="contenedor-listado">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Documento</th>
+                <th scope="col">Participante</th>
+                <th scope="col">Taller</th>
+                <th scope="col">Fecha</th>
+                <th scope="col">Asistencia</th>
+                <th scope="col">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="cuerpo-listado"></tbody>
+          </table>
+        </div>
+        <p id="listado-vacio" class="vacio" hidden></p>
+      </section>
+    </div>
+  </main>
+
+  <!-- Confirmación de borrado -->
+  <dialog id="dialogo-eliminar" aria-labelledby="titulo-dialogo">
+    <form method="dialog">
+      <h2 id="titulo-dialogo">Eliminar registro</h2>
+      <p id="mensaje-dialogo"></p>
+      <div class="acciones-dialogo">
+        <button type="submit" value="cancelar" class="boton" autofocus>Cancelar</button>
+        <button type="submit" value="confirmar" class="boton boton-peligro">Eliminar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="notificacion" class="notificacion" role="status" aria-live="polite"></div>
+</body>
+</html>
